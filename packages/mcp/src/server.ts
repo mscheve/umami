@@ -35,7 +35,13 @@ export interface CreateUmamiMcpServerOptions {
 export function createUmamiMcpServer(options: CreateUmamiMcpServerOptions) {
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
-    { instructions: SERVER_INSTRUCTIONS },
+    {
+      instructions: SERVER_INSTRUCTIONS,
+      // The tool set never changes at runtime. Advertising `listChanged` (the SDK default) makes
+      // clients hold a `subscriptions/listen` stream open for notifications that never come, which
+      // keeps a serverless function running until it times out.
+      capabilities: { tools: { listChanged: false } },
+    },
   );
   const context: ToolContext = {
     client: options.client,
